@@ -61,7 +61,18 @@ jobs:
       run:
         working-directory: ${{ inputs['working-directory'] }}
 
+    outputs:
+      release_version: ${{ steps.release.outputs.version || inputs['release-version'] }}
+      prerelease: ${{ steps.release.outputs.prerelease || false }}
+
     steps:
+      - name: Prepare release
+        id: release
+        if: ${{ inputs['build-type'] == 'release' && inputs['release-version'] && !inputs['skip-version-update'] }}
+        uses: Friedinger/release-workflow/actions/prepare-release@eb2d78b82860890a2df36a41b93661b2b8f03439 # v1.0.0
+        with:
+          version: ${{ inputs['release-version'] }}
+
       - name: Checkout app repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -97,6 +108,8 @@ jobs:
 
     outputs:
       version_name: ${{ steps.build_options.outputs.version_name }}
+      release_version: ${{ needs.test.outputs.release_version }}
+      prerelease: ${{ needs.test.outputs.prerelease }}
 
     steps:
       - name: Checkout app repository
@@ -121,7 +134,7 @@ jobs:
         if: ${{ inputs['build-type'] == 'release' && inputs['release-version'] && !inputs['skip-version-update'] }}
         run: |
           flutter pub global activate pub_version_plus
-          pubversion set ${{ inputs['release-version'] }}
+          pubversion set ${{ needs.test.outputs.release_version }}
 
       - name: Set up keystore
         id: keystore
@@ -144,7 +157,7 @@ jobs:
         run: |
           SHA="${{ github.event.pull_request.head.sha || github.sha }}"
           SHORT_SHA="${SHA:0:7}"
-          RELEASE_VERSION="${{ inputs['release-version'] }}"
+          RELEASE_VERSION="${{ needs.test.outputs.release_version }}"
           VERSION_NAME="$(echo "${RELEASE_VERSION:-$GITHUB_REF_NAME}" | tr / -)_${SHORT_SHA}"
           FLAVOR="${{ inputs['build-type'] == 'release' && 'production' || 'staging' }}"
           SKIP_SIGN="${{ steps.keystore.outputs.signing_available != 'true' && '-PskipSigning=true' || '' }}"
@@ -288,7 +301,7 @@ jobs:
         if: ${{ !inputs['skip-version-update'] }}
         uses: suzuki-shunsuke/commit-action@5eaa5ecce3ffe93d09a85b946dc5136e3713b1b7 # v1.1.0
         with:
-          commit_message: "🔖 Release v${{ inputs['release-version'] }} [skip ci]"
+          commit_message: "🔖 Release v${{ needs.build.outputs.release_version }} [skip ci]"
           files: "${{ inputs['working-directory'] }}/pubspec.yaml"
           github_token: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
           fail_on_self_push: false
@@ -316,8 +329,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
-          tag_name: "v${{ inputs['release-version'] }}"
-          name: "🔖 v${{ inputs['release-version'] }}"
+          tag_name: "v${{ needs.build.outputs.release_version }}"
+          name: "🔖 v${{ needs.build.outputs.release_version }}"
           draft: true
-          prerelease: false
+          prerelease: ${{ needs.build.outputs.prerelease }}
           files: release-assets/*
