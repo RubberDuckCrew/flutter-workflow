@@ -62,7 +62,7 @@ jobs:
         working-directory: ${{ inputs['working-directory'] }}
 
     outputs:
-      release_version: ${{ steps.release.outputs.version || inputs['release-version'] }}
+      release_version: ${{ steps.release.outputs.version || steps.unprefixed.outputs.version }}
       prerelease: ${{ steps.release.outputs.prerelease || false }}
 
     steps:
@@ -75,6 +75,13 @@ jobs:
 
       - name: Checkout app repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Remove version prefix
+        id: unprefixed
+        if: ${{ inputs['release-version'] }}
+        env:
+          INPUT_VERSION: ${{ inputs['release-version'] }}
+        run: echo "version=$(sed 's/^[vV]\([0-9]\)/\1/' <<< "$INPUT_VERSION")" >> "$GITHUB_OUTPUT"
 
       - name: Set up Flutter
         uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e # v2

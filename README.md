@@ -155,6 +155,7 @@ When using the label:
 When `build-type: release` and `release-version` is set:
 
 - Requires the default branch, a valid semver and an unused tag
+- With `skip-version-update`, only a leading `v` is removed: nothing is validated, committed or marked as prerelease
 - Updates `pubspec.yaml` version
 - Builds signed artifacts (if secrets available)
 - Commits updated version
