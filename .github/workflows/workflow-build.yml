@@ -69,7 +69,7 @@ jobs:
       - name: Prepare release
         id: release
         if: ${{ inputs['build-type'] == 'release' && inputs['release-version'] && !inputs['skip-version-update'] }}
-        uses: Friedinger/release-workflow/actions/prepare-release@eb2d78b82860890a2df36a41b93661b2b8f03439 # v1.0.0
+        uses: Friedinger/release-workflow/actions/prepare-release@636db8fd68730320e3d91ac2523393695fc1ada5 # v1.1.0
         with:
           version: ${{ inputs['release-version'] }}
 
