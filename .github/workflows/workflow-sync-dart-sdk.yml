@@ -74,6 +74,7 @@ jobs:
       - name: Resolve bundled Dart SDK version
         id: resolve
         run: |
+          set -euo pipefail
           version="$(flutter --version --machine | jq -r '.dartSdkVersion')"
           if [ -z "$version" ]; then
             echo "::error::Could not resolve the Dart SDK version bundled with Flutter ${{ steps.flutter.outputs.version }}."
