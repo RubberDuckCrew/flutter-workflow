@@ -33,6 +33,7 @@ jobs:
   sync:
     name: Sync Dart SDK pin
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     outputs:

@@ -49,13 +49,14 @@ on:
         required: false
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs['build-type'] }}
+  cancel-in-progress: ${{ inputs['build-type'] != 'release' }}
 
 jobs:
   test:
     name: Format, analyze and test
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     defaults:
       run:
@@ -111,6 +112,7 @@ jobs:
       || contains(github.event.pull_request.labels.*.name, '⚗️ Request Build')
       || contains(fromJson('["build","size-analysis","release"]'), inputs['build-type']) ) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     defaults:
       run:
@@ -249,6 +251,7 @@ jobs:
     name: Post build
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     permissions:
       pull-requests: write
@@ -273,6 +276,7 @@ jobs:
     needs: build
     if: ${{ inputs['build-type'] == 'release' && inputs['release-version'] }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     permissions:
       contents: write
