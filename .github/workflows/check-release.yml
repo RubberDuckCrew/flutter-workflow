@@ -10,13 +10,21 @@ on:
         description: "The version to release (e.g., 1.2.3 or v1.2.3)."
         required: true
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || (github.event_name == 'workflow_dispatch' && github.run_id) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  actionlint:
-    uses: RubberDuckCrew/.github/.github/workflows/action-actionlint.yml@86b2e49ab26d26776ab90f0e42252b61e74b6d0a # v4.0.0
+  lint-workflows:
+    uses: RubberDuckCrew/.github/.github/workflows/action-lint-workflows.yml@86b2e49ab26d26776ab90f0e42252b61e74b6d0a # v4.0.0
 
   codelint:
     name: Code Lint
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout code
@@ -37,8 +45,8 @@ jobs:
   release:
     name: Release
     if: github.event_name == 'workflow_dispatch'
-    needs: [actionlint, codelint]
-    uses: Friedinger/release-workflow/.github/workflows/action-release.yml@15c535947c4ead9a7cf593ed048385c4c797496e # v2.0.0
+    needs: [lint-workflows, codelint]
+    uses: Friedinger/release-workflow/.github/workflows/action-release.yml@f409ee2b45968f91d5d9e83357338ca3b22278a7 # v2.1.0
     permissions:
       contents: write
     with:

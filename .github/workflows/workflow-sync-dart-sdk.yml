@@ -29,13 +29,13 @@ on:
         description: Whether the Dart SDK pin was updated and a sync commit was pushed.
         value: ${{ jobs.sync.outputs.changed }}
 
-permissions:
-  contents: write
-
 jobs:
   sync:
     name: Sync Dart SDK pin
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
     outputs:
       dart-sdk-version: ${{ steps.resolve.outputs.version }}
       changed: ${{ steps.sync.outputs.changed }}
@@ -52,6 +52,7 @@ jobs:
         with:
           client-id: ${{ inputs.bot-app-id }}
           private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          permission-contents: write
 
       - name: Extract Flutter version
         id: flutter
@@ -73,6 +74,7 @@ jobs:
       - name: Resolve bundled Dart SDK version
         id: resolve
         run: |
+          set -euo pipefail
           version="$(flutter --version --machine | jq -r '.dartSdkVersion')"
           if [ -z "$version" ]; then
             echo "::error::Could not resolve the Dart SDK version bundled with Flutter ${{ steps.flutter.outputs.version }}."

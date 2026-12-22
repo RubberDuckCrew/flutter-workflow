@@ -16,9 +16,11 @@ on:
           - test
           - build
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-caller-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   cleanup:
@@ -27,14 +29,17 @@ jobs:
     permissions:
       contents: write
     with:
-      ref-name: ${{ github.ref_name }}
+      ref-name: ${{ github.event.pull_request.number || github.ref_name }}
 
   test:
     uses: $/.github/workflows/workflow-build.yml
+    permissions:
+      contents: write
+      pull-requests: write
     with:
       app-name: "test_app"
       build-type: ${{ github.event.inputs['build-type'] || 'release' }}
-      release-version: "test-${{ github.ref_name }}"
+      release-version: "0.0.0-test.${{ github.event.pull_request.number || github.ref_name }}"
       working-directory: "test_app"
       java-version: "21"
       skip-version-update: true
