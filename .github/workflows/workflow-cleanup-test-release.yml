@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       ref-name:
-        description: "The ref name to clean up (e.g. main or 89/merge)"
+        description: "The ref name to clean up (e.g. main), ignored if pr-number is set"
         required: false
         type: string
         default: ""
@@ -34,36 +34,24 @@ jobs:
           echo "GITHUB_REF_NAME='$GITHUB_REF_NAME'"
           echo "REPO='$REPO'"
 
-          TARGETS=()
-
-          if [ -n "$INPUT_REF_NAME" ]; then
-            TARGETS+=("vtest-$INPUT_REF_NAME")
-          fi
-
           if [[ "$INPUT_PR_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
-            TARGETS+=("vtest-$INPUT_PR_NUMBER/merge")
+            TARGET="v0.0.0-test.$INPUT_PR_NUMBER"
+          else
+            TARGET="v0.0.0-test.${INPUT_REF_NAME:-$GITHUB_REF_NAME}"
           fi
+          export TARGET
 
-          if [ ${#TARGETS[@]} -eq 0 ]; then
-            TARGETS+=("vtest-$GITHUB_REF_NAME")
+          echo "Searching releases for target: $TARGET..."
+          RELEASE_IDS=$(gh api --paginate "repos/$REPO/releases?per_page=100" \
+            --jq '.[] | select(.tag_name == env.TARGET or .name == ("🔖 " + env.TARGET)) | .id')
+
+          if [ -n "$RELEASE_IDS" ]; then
+            echo "Found release ID(s) for $TARGET: $RELEASE_IDS"
+            for id in $RELEASE_IDS; do
+              echo "Deleting release $id ($TARGET)..."
+              gh api -X DELETE "repos/$REPO/releases/$id"
+              echo "Successfully deleted release $id"
+            done
+          else
+            echo "No previous release found for $TARGET"
           fi
-
-          echo "Resolved TARGETS=(${TARGETS[*]})"
-
-          for target in "${TARGETS[@]}"; do
-            echo "Searching releases for target: $target..."
-            export TARGET="$target"
-            RELEASE_IDS=$(gh api --paginate "repos/$REPO/releases?per_page=100" \
-              --jq '.[] | select(.tag_name == env.TARGET or .name == ("🔖 " + env.TARGET)) | .id')
-
-            if [ -n "$RELEASE_IDS" ]; then
-              echo "Found release ID(s) for $target: $RELEASE_IDS"
-              for id in $RELEASE_IDS; do
-                echo "Deleting release $id ($target)..."
-                gh api -X DELETE "repos/$REPO/releases/$id"
-                echo "Successfully deleted release $id"
-              done
-            else
-              echo "No previous release found for $target"
-            fi
-          done
