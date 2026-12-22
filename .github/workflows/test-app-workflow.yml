@@ -16,9 +16,8 @@ on:
           - test
           - build
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
+
 
 jobs:
   cleanup:
@@ -31,6 +30,9 @@ jobs:
 
   test:
     uses: $/.github/workflows/workflow-build.yml
+    permissions:
+      contents: write
+      pull-requests: write
     with:
       app-name: "test_app"
       build-type: ${{ github.event.inputs['build-type'] || 'release' }}

@@ -13,13 +13,12 @@ on:
         required: false
         type: number
 
-permissions:
-  contents: write
-
 jobs:
   cleanup:
     name: Cleanup test releases
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Delete test releases
         env:
