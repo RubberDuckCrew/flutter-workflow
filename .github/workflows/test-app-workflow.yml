@@ -3,8 +3,18 @@ name: Test App Workflow
 on:
   push:
     branches: [main]
+    paths:
+      - ".github/workflows/test-app-workflow.yml"
+      - ".github/workflows/workflow-build.yml"
+      - ".github/workflows/workflow-cleanup-test-release.yml"
+      - "test_app/**"
   pull_request:
     types: [opened, synchronize, reopened]
+    paths:
+      - ".github/workflows/test-app-workflow.yml"
+      - ".github/workflows/workflow-build.yml"
+      - ".github/workflows/workflow-cleanup-test-release.yml"
+      - "test_app/**"
   workflow_dispatch:
     inputs:
       build-type:
