@@ -129,6 +129,8 @@ The build job runs when:
 - The PR has the label **`⚗️ Request Build`**
 - `build-type` is set to `build`, `size-analysis`, or `release`
 
+It runs in parallel to the tests, so artifacts can be available even if the tests fail. A release is only created if both succeed.
+
 ## Artifacts
 
 The workflow uploads:
