@@ -78,11 +78,12 @@ jobs:
       - name: Check dart format
         run: dart format --set-exit-if-changed .
 
-      - name: Analyze flutter
-        run: flutter analyze
+      - parallel:
+          - name: Analyze flutter
+            run: flutter analyze --no-pub
 
-      - name: Run tests
-        run: flutter test
+          - name: Run tests
+            run: flutter test --no-pub
 
   build:
     name: Build app
