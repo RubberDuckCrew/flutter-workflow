@@ -49,8 +49,8 @@ on:
         required: false
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs['build-type'] }}
-  cancel-in-progress: ${{ inputs['build-type'] != 'release' }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ inputs['build-type'] }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && inputs['build-type'] != 'release' }}
 
 jobs:
   test:

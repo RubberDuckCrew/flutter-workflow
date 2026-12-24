@@ -173,7 +173,7 @@ When `build-type: release` and `release-version` is set:
 - Signing is skipped automatically if no keystore is provided.
 - Forked PRs do not have access to secrets → no signing.
 - Artifacts are retained according to GitHub’s default retention policy.
-- The workflow uses concurrency control to cancel outdated runs.
+- The workflow uses concurrency control to cancel outdated runs of pull requests.
 
 ## License
 
