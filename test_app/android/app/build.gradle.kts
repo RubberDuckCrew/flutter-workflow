@@ -10,6 +10,7 @@ plugins {
 android {
     namespace = "com.example.testapp"
     compileSdk = flutter.compileSdkVersion
+    ndkVersion = "29.0.14206865"
 
     buildFeatures {
         resValues = true
