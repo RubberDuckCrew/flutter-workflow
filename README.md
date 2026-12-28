@@ -129,6 +129,8 @@ The build job runs when:
 - The PR has the label **`⚗️ Request Build`**
 - `build-type` is set to `build`, `size-analysis`, or `release`
 
+It runs in parallel to the tests, so artifacts can be available even if the tests fail. A release is only created if both succeed.
+
 ## Artifacts
 
 The workflow uploads:
@@ -167,11 +169,11 @@ When `build-type: release` and `release-version` is set:
 
 ## Notes
 
-- Caching: Flutter SDK, pub dependencies and Gradle User Home are cached between runs automatically. To use the persisted Gradle build cache, set `org.gradle.caching=true` in your `android/gradle.properties` (see the Gradle docs on build caching).
+- Caching: Flutter SDK, pub dependencies and Gradle User Home are cached between runs automatically. The Gradle cache is only written on the default branch, so call the workflow with `build-type: build` on pushes to it. Otherwise, builds of pull requests start without a cache. To use the persisted Gradle build cache, set `org.gradle.caching=true` in your `android/gradle.properties` (see the Gradle docs on build caching).
 - Signing is skipped automatically if no keystore is provided.
 - Forked PRs do not have access to secrets → no signing.
 - Artifacts are retained according to GitHub’s default retention policy.
-- The workflow uses concurrency control to cancel outdated runs.
+- The workflow uses concurrency control to cancel outdated runs of pull requests.
 
 ## License
 

@@ -4,6 +4,8 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
+      - ".github/workflows/sync-dart-sdk.yml"
+      - ".github/workflows/workflow-sync-dart-sdk.yml"
       - "mise.toml"
       - "test_app/pubspec.yaml"
       - "test_app/pubspec.lock"
