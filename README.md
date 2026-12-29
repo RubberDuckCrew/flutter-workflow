@@ -55,7 +55,7 @@ on:
 
 jobs:
   flutter:
-    uses: RubberDuckCrew/flutter-workflow/.github/workflows/workflow-build.yml@v1
+    uses: RubberDuckCrew/flutter-workflow/.github/workflows/workflow-build.yml@420138fd62759028900caf670370919156cf1bdc # v1.6.0
     with:
       app-name: my-app
       build-type: build
@@ -66,7 +66,7 @@ jobs:
 ```yaml
 jobs:
   release:
-    uses: RubberDuckCrew/flutter-workflow/.github/workflows/workflow-build.yml@v1
+    uses: RubberDuckCrew/flutter-workflow/.github/workflows/workflow-build.yml@420138fd62759028900caf670370919156cf1bdc # v1.6.0
     with:
       app-name: my-app
       build-type: release
@@ -105,7 +105,7 @@ commits the sync to the current branch (never `main`).
 ```yaml
 jobs:
   sync-dart-sdk:
-    uses: RubberDuckCrew/flutter-workflow/.github/workflows/workflow-sync-dart-sdk.yml@v1
+    uses: RubberDuckCrew/flutter-workflow/.github/workflows/workflow-sync-dart-sdk.yml@420138fd62759028900caf670370919156cf1bdc # v1.6.0
     with:
       working-directory: my-app
       bot-app-id: ${{ vars.BOT_APP_ID }}
