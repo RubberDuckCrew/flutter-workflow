@@ -185,4 +185,4 @@ When `build-type: release` and `release-version` is set:
 
 ## License
 
-[MIT](LICENSE)
+This project is licensed under the [MIT License](LICENSE).
