@@ -56,6 +56,9 @@ on:
 jobs:
   flutter:
     uses: RubberDuckCrew/flutter-workflow/.github/workflows/workflow-build.yml@420138fd62759028900caf670370919156cf1bdc # v1.6.0
+    permissions:
+      contents: write
+      pull-requests: write
     with:
       app-name: my-app
       build-type: build
@@ -67,6 +70,9 @@ jobs:
 jobs:
   release:
     uses: RubberDuckCrew/flutter-workflow/.github/workflows/workflow-build.yml@420138fd62759028900caf670370919156cf1bdc # v1.6.0
+    permissions:
+      contents: write
+      pull-requests: write
     with:
       app-name: my-app
       build-type: release
@@ -106,6 +112,8 @@ commits the sync to the current branch (never `main`).
 jobs:
   sync-dart-sdk:
     uses: RubberDuckCrew/flutter-workflow/.github/workflows/workflow-sync-dart-sdk.yml@420138fd62759028900caf670370919156cf1bdc # v1.6.0
+    permissions:
+      contents: write
     with:
       working-directory: my-app
       bot-app-id: ${{ vars.BOT_APP_ID }}
@@ -177,4 +185,4 @@ When `build-type: release` and `release-version` is set:
 
 ## License
 
-[MIT](LICENSE)
+This project is licensed under the [MIT License](LICENSE).
